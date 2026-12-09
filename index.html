@@ -29,7 +29,9 @@ details>summary{cursor:pointer;color:var(--ac);margin-top:8px}
 <main id="app"><div class="card">読み込み中…</div></main>
 <nav id="nav"><button data-v="home">ホーム</button><button data-v="book">参考書</button><button data-v="quiz">問題集</button><button data-v="cards">暗記</button><button data-v="stats">記録</button></nav>
 <div id="toast"></div>
-<script src="book.js"></script><script src="questions.js"></script><script src="flash.js"></script><script src="glossary.js"></script>
+<script src="book.js"></script><script src="questions.js"></script>
+<script>window.SKIPS={};window.P=(id,sec,q,o,a,ex,tip)=>{const m=id.match(/^([a-z])(\d+)([ha]?)-(\d+)$/);window.QS.push([id,m[1].toUpperCase()+m[2]+m[3]+"-"+m[4],sec,q,o,a,ex,tip])};window.SKIP=(y,ns)=>{window.SKIPS[y]=ns};</script>
+<script src="past/r1a.js"></script><script src="past/h31h.js"></script><script src="past/h30a.js"></script><script src="past/h30h.js"></script><script src="past/h29a.js"></script><script src="past/h29h.js"></script><script src="past/h28a.js"></script><script src="past/h28h.js"></script><script src="flash.js"></script><script src="glossary.js"></script>
 <script>
 "use strict";
 const EXAM=new Date("2026-12-25T00:00:00+09:00");
@@ -84,13 +86,13 @@ const qsOfCh=cid=>Q.filter(q=>SEC[q.sec].ch===cid).map(q=>q.id);
 // ---------- 共通 ----------
 let view="home";
 function go(v,arg){view=v;try{if(location.hash!=="#"+v)history.replaceState(null,"","#"+v)}catch(e){}
- document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===(v==="sec"||v==="gloss"?"book":v)));render(arg);scrollTo(0,0)}
+ document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===(v==="sec"||v==="gloss"?"book":v==="past"?"quiz":v)));render(arg);scrollTo(0,0)}
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{quiz=null;kq=null;go(b.dataset.v)});
 function toast(t){const e=document.getElementById("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",1800)}
 function h(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
 function btn(p,txt,fn,cls){const b=h("button",cls);b.textContent=txt;b.onclick=fn;p.append(b);return b}
 function bar(p){const d=h("div","bar");d.innerHTML=`<i style="width:${Math.round(p*100)}%"></i>`;return d}
-function render(arg){if(quiz)return showQ();app.textContent="";({home,book,gloss,cards,quizMenu:quizMenu,quiz:quizMenu,stats,sec:secView})[view.split("-")[0]](arg)}
+function render(arg){if(quiz)return showQ();app.textContent="";({home,book,gloss,past,cards,quizMenu:quizMenu,quiz:quizMenu,stats,sec:secView})[view.split("-")[0]](arg)}
 
 // ---------- 今日の課題 ----------
 function dayKey(){const d=new Date(Date.now()+9*36e5);return String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")}
@@ -131,6 +133,28 @@ function home(){const d=Math.ceil((EXAM-Date.now())/864e5);const c=h("div","card
  const p=h("div","card");p.innerHTML=`<h2>使い方</h2><ol style="margin:0;padding-left:1.3em"><li>参考書の章を読む(1章15〜20分)</li><li>章の最後の「この章の問題を解く」で確認</li><li>勘で答えたら「自信なし」にチェック(当日中に再出題されます)</li><li>毎日ホームの「おすすめ10問」で復習</li></ol><div class="sub" style="margin-top:6px">記録：${esc(syncState)}</div>`;app.append(p)}
 
 // ---------- 参考書 ----------
+const YEARS=[["R8","令和8年度"],["R7","令和7年度"],["R6","令和6年度"],["R5","令和5年度"],["R1a","令和元年度秋期"],["H31h","平成31年度春期"],["H30a","平成30年度秋期"],["H30h","平成30年度春期"],["H29a","平成29年度秋期"],["H29h","平成29年度春期"],["H28a","平成28年度秋期"],["H28h","平成28年度春期"]];
+const yOf=q=>q.src.split("-")[0],nOf=q=>+q.src.split("-")[1];
+let pastOpt={hide:true,only:"all"};
+function past(y){if(!y){const top=h("div","card");top.innerHTML=`<h1>過去問全集</h1><div class="sub">IPA公開問題(平成28年〜令和8年)の科目A・午前問題を、解説つきで全部まとめました。年度を選ぶと一覧で見られます。図表が必要な問題は収録していません(各年度の下に問番号を記載)。</div>`;
+  const all=Q.filter(isPast);const st=all.filter(mastered).length;const m=h("div","row");m.style.margin="8px 0";const b=bar(st/all.length);b.classList.add("grow");m.append(b,h("span","sub",`自信ありで正解 ${st}/${all.length}`));top.append(m);
+  const r=h("div","row");btn(r,"全年度から未回答を20問",()=>startQuiz(shuffle(all.filter(q=>!R[q.id]).map(q=>q.id)).slice(0,20),"過去問 未回答"),"main");btn(r,"前回まちがい・勘だけ",()=>startQuiz(all.filter(q=>R[q.id]&&R[q.id].last<2).map(q=>q.id),"過去問 復習"));top.append(r);app.append(top);
+  YEARS.forEach(([k,lab])=>{const qs=all.filter(q=>yOf(q)===k);if(!qs.length)return;const ok=qs.filter(mastered).length,tr=qs.filter(q=>R[q.id]).length;const it=h("div","card");it.style.cursor="pointer";
+   it.innerHTML=`<div class="row"><div class="grow"><b>${lab}</b><div class="sub">${qs.length}問 ・ 解いた ${tr} ・ 自信ありで正解 ${ok}</div></div><span class="sub">›</span></div>`;const bb=bar(ok/qs.length);bb.style.marginTop="6px";it.append(bb);it.onclick=()=>go("past",k);app.append(it)});return}
+ const lab=(YEARS.find(x=>x[0]===y)||[y,y])[1];const qs=Q.filter(q=>isPast(q)&&yOf(q)===y).sort((a,b)=>nOf(a)-nOf(b));
+ const top=h("div","row");btn(top,"‹ 年度一覧",()=>go("past"));app.append(top);
+ const c=h("div","card");c.innerHTML=`<h2>${lab} 全${qs.length}問</h2>`;const r=h("div","row");btn(r,"この年度を順に解く",()=>startQuiz(qs.map(q=>q.id),lab),"main");btn(r,"シャッフルで解く",()=>startQuiz(shuffle(qs.map(q=>q.id)),lab));c.append(r);
+ const r2=h("div","row");r2.style.marginTop="8px";const hb=btn(r2,pastOpt.hide?"答えを表示":"答えを隠す",()=>{pastOpt.hide=!pastOpt.hide;go("past",y)});
+ const ob=btn(r2,pastOpt.only==="weak"?"全問を表示":"まちがい・勘・未回答だけ",()=>{pastOpt.only=pastOpt.only==="weak"?"all":"weak";go("past",y)});c.append(r2);
+ const key=y.replace(/^([RH])/,m=>m.toLowerCase());const sk=window.SKIPS[key];if(sk&&sk.length)c.append(h("div","sub",`図表が必要なため未収録: 問${sk.join("・問")}(IPAの公開問題で確認してください)`));
+ app.append(c);
+ qs.filter(q=>pastOpt.only==="all"||!R[q.id]||R[q.id].last<2).forEach(q=>{const d=h("div","card");const st=R[q.id]?(R[q.id].last===2?'<span class="pill">✓ 自信あり</span>':R[q.id].last===1?'<span class="pill">△ 勘で正解</span>':'<span class="pill" style="color:var(--ng)">× 前回まちがい</span>'):'<span class="sub">未回答</span>';
+  d.innerHTML=`<div class="row"><b class="grow">問${nOf(q)}</b>${st}</div><div class="sub">${esc(SEC[q.sec].title)}</div><p style="white-space:pre-wrap;margin:6px 0">${esc(q.q)}</p>`;
+  const ol=h("div");q.o.forEach((o,i)=>{const x=h("div");x.style.cssText="padding:4px 6px;border-radius:8px;margin:2px 0";x.innerHTML=`<b style="color:var(--ac)">${LB[i]}</b> ${esc(o)}`;x.dataset.ok=i===q.a?1:"";ol.append(x)});d.append(ol);
+  const ans=h("div");ans.innerHTML=`<div class="res good"><b>正解 ${LB[q.a]}</b><div>${annotate(esc(q.ex))}</div><div class="tip">${esc(q.tip)}</div></div>`;
+  const show=()=>{ans.style.display="";ol.querySelectorAll("[data-ok='1']").forEach(x=>x.style.background="var(--oks)")};
+  if(pastOpt.hide){ans.style.display="none";const rr=h("div","row");rr.style.marginTop="6px";btn(rr,"答えと解説を見る",()=>{rr.remove();show()});d.append(rr)}else show();
+  d.append(ans);const r3=h("div","row");r3.style.marginTop="6px";btn(r3,"この問題を解く",()=>startQuiz([q.id],lab+" 問"+nOf(q)));btn(r3,"参考書",()=>go("sec",q.sec));d.append(r3);app.append(d)})}
 function gloss(){const top=h("div","row");btn(top,"‹ 目次",()=>go("book"));app.append(top);
  const c=h("div","card");c.innerHTML=`<h2>付録 英語の略語・用語一覧</h2><div class="sub">略語は正式名称まで覚えると、意味から答えを推測できます(例: IPSのP=Prevention=防ぐ)。</div>`;
  const inp=document.createElement("input");inp.placeholder="検索(例: SIEM、認証)";inp.style.cssText="width:100%;font:inherit;padding:8px;margin:8px 0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)";c.append(inp);
@@ -159,6 +183,7 @@ function secView(sid){const s=SEC[sid];if(!s)return go("book");const c=BOOK.find
 // ---------- 問題集メニュー ----------
 let filt={ch:"all",src:"all",st:"all",n:10};
 function quizMenu(){app.append(h("h1",null,"問題集"));
+ {const pc=h("div","card");pc.style.cursor="pointer";const n=Q.filter(isPast).length;pc.innerHTML=`<div class="row"><div class="grow"><b>過去問全集(${n}問)</b><div class="sub">平成28年〜令和8年の全問を、年度別に解説つきで。答えを隠して一問一答もできます。</div></div><span class="sub">›</span></div>`;pc.onclick=()=>go("past");app.append(pc)}
  const m=h("div","card");m.innerHTML=`<h2>模擬試験</h2><div class="sub">科目A風48問＋科目B風${Q.filter(isB).length}問。解説は最後にまとめて表示。本番の目安は120分・正答率6割以上。</div>`;
  const r0=h("div","row");r0.style.marginTop="8px";btn(r0,"模擬試験を始める",()=>{const a=shuffle(Q.filter(q=>!isB(q))).slice(0,48).map(q=>q.id);startQuiz([...a,...Q.filter(isB).map(q=>q.id)],"模擬試験",true)},"main");m.append(r0);app.append(m);
  const c=h("div","card");c.innerHTML=`<h2>条件を選んで解く</h2>`;
@@ -260,5 +285,5 @@ function stats(){app.append(h("h1",null,"学習記録"));
   for(const[id,v]of Object.entries(d.R||{})){if(!R[id]||(v.u||0)>(R[id].u||0)){R[id]=v;n++;if(db){try{await db.doc("progress/"+id).set(v)}catch(e){}}}}
   const have=new Set(S.map(x=>x.t));for(const x of d.S||[]){if(!have.has(x.t)){S.push(x);if(db){try{await db.doc("sessions/s"+x.t).set(x)}catch(e){}}}}S.sort((a,b)=>a.t-b.t);saveLocal();toast(n+"件の記録を取り込みました");go("stats")}catch(err){toast("記録データの形式が正しくありません")}},"main");m.append(mr2);app.append(m)}
 
-const start=(location.hash||"").slice(1);go(["home","book","quiz","cards","stats"].includes(start)?start:"home");
+const start=(location.hash||"").slice(1);go(["home","book","quiz","cards","stats","past"].includes(start)?start:"home");
 </script></body></html>
