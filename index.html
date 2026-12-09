@@ -122,6 +122,7 @@ function home(){const d=Math.ceil((EXAM-Date.now())/864e5);const c=h("div","card
   const kr=h("div","row");kr.style.marginTop="8px";btn(kr,dn?"もう一度解く":"今日の課題を始める",()=>startQuiz(tk.ids,"今日の課題 "+tk.title,tk.mock,true),"main");
   const ch=BOOK.find(b=>b.id===tk.k);if(ch)btn(kr,"先に参考書を読む",()=>go("sec",ch.secs[0].id));k.append(kr);app.append(k)}
  {const kd=K.filter(kDue).length;if(kd){const k=h("div","card");k.innerHTML=`<b>暗記カード</b><div class="sub">今日の分 ${Math.min(kd,20)}枚(1枚数秒、5分ほど)</div>`;const kr=h("div","row");kr.style.marginTop="8px";btn(kr,"暗記を始める",()=>{kq=null;go("cards");startCards([...K.filter(x=>R[x.id]&&R[x.id].due<=today()),...K.filter(x=>!R[x.id])].slice(0,20),"今日の暗記")});k.append(kr);app.append(k)}}
+ {const k=h("div","card");k.innerHTML=`<b>全問を一気に見る</b><div class="sub">問題・選択肢・正解・解説を開いた状態で。各問に「問題のキモ → 答えのキモ」つき。</div>`;const kr=h("div","row");kr.style.marginTop="8px";btn(kr,"全問一覧(1ページ)",()=>go("allq"),"main");btn(kr,"過去問全集(年度別)",()=>go("past"));k.append(kr);app.append(k)}
  if(COACH){const k=h("div","card");k.innerHTML=`<div class="sub">コーチからの講評(${esc(COACH.date||"")})</div>`;const p=h("div");p.style.whiteSpace="pre-wrap";p.textContent=COACH.text||"";k.append(p);app.append(k)}
  const r=h("div","row");r.style.marginTop="12px";btn(r,"おすすめ10問を解く",()=>startQuiz(recommend(10),"おすすめ"),"main");
  if(dueN)btn(r,`復習だけ(${dueN}問)`,()=>startQuiz(Q.filter(due).map(q=>q.id),"復習"));c.append(r);
