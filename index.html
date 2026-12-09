@@ -86,13 +86,13 @@ const qsOfCh=cid=>Q.filter(q=>SEC[q.sec].ch===cid).map(q=>q.id);
 // ---------- 共通 ----------
 let view="home";
 function go(v,arg){view=v;try{if(location.hash!=="#"+v)history.replaceState(null,"","#"+v)}catch(e){}
- document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===(v==="sec"||v==="gloss"?"book":v==="past"?"quiz":v)));render(arg);scrollTo(0,0)}
+ document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===(v==="sec"||v==="gloss"?"book":v==="past"||v==="allq"?"quiz":v)));render(arg);scrollTo(0,0)}
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{quiz=null;kq=null;go(b.dataset.v)});
 function toast(t){const e=document.getElementById("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",1800)}
 function h(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
 function btn(p,txt,fn,cls){const b=h("button",cls);b.textContent=txt;b.onclick=fn;p.append(b);return b}
 function bar(p){const d=h("div","bar");d.innerHTML=`<i style="width:${Math.round(p*100)}%"></i>`;return d}
-function render(arg){if(quiz)return showQ();app.textContent="";({home,book,gloss,past,cards,quizMenu:quizMenu,quiz:quizMenu,stats,sec:secView})[view.split("-")[0]](arg)}
+function render(arg){if(quiz)return showQ();app.textContent="";({home,book,gloss,past,allq,cards,quizMenu:quizMenu,quiz:quizMenu,stats,sec:secView})[view.split("-")[0]](arg)}
 
 // ---------- 今日の課題 ----------
 function dayKey(){const d=new Date(Date.now()+9*36e5);return String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")}
@@ -161,7 +161,8 @@ function past(y){if(!y){const top=h("div","card");top.innerHTML=`<h1>過去問�
  const ob=btn(r2,pastOpt.only==="weak"?"全問を表示":"まちがい・勘・未回答だけ",()=>{pastOpt.only=pastOpt.only==="weak"?"all":"weak";go("past",y)});c.append(r2);
  const key=y.replace(/^([RH])/,m=>m.toLowerCase());const sk=window.SKIPS[key];if(sk&&sk.length)c.append(h("div","sub",`未収録: 問${sk.join("・問")}(法改正で正解がなくなった没問)`));
  app.append(c);
- qs.filter(q=>pastOpt.only==="all"||!R[q.id]||R[q.id].last<2).forEach(q=>{const d=h("div","card");const st=R[q.id]?(R[q.id].last===2?'<span class="pill">✓ 自信あり</span>':R[q.id].last===1?'<span class="pill">△ 勘で正解</span>':'<span class="pill" style="color:var(--ng)">× 前回まちがい</span>'):'<span class="sub">未回答</span>';
+ qs.filter(q=>pastOpt.only==="all"||!R[q.id]||R[q.id].last<2).forEach(q=>app.append(qCard(q,lab,pastOpt.hide)))}
+function qCard(q,lab,hide){const d=h("div","card");const st=R[q.id]?(R[q.id].last===2?'<span class="pill">✓ 自信あり</span>':R[q.id].last===1?'<span class="pill">△ 勘で正解</span>':'<span class="pill" style="color:var(--ng)">× 前回まちがい</span>'):'<span class="sub">未回答</span>';
   d.innerHTML=`<div class="row"><b class="grow">${isKB(q)?"科目B ":""}問${nOf(q)}</b>${st}</div><div class="sub">${esc(SEC[q.sec].title)}</div>`;
   if(q.fig&&isKB(q))d.append(h("div","bcase",q.fig));const qp=h("p");qp.style.cssText="white-space:pre-wrap;margin:6px 0";qp.innerHTML=hl(q.q);d.append(qp);
   if(q.fig&&!isKB(q))d.append(h("div","fig",q.fig));
@@ -169,8 +170,21 @@ function past(y){if(!y){const top=h("div","card");top.innerHTML=`<h1>過去問�
    const w=h("span","why");w.innerHTML=noteHTML(q,i);w.style.display="none";x.append(w);ol.append(x)});d.append(ol);
   const ans=h("div");ans.innerHTML=`<div class="res good"><b>正解 ${LB[q.a]}</b><div>${annotate(esc(q.ex))}</div><div class="tip">${esc(q.tip)}</div></div>`;
   const show=()=>{ans.style.display="";ol.querySelectorAll("[data-i]").forEach(x=>{x.classList.add(+x.dataset.i===q.a?"opt-ok":"opt-ng");x.querySelector(".why").style.display=""})};
-  if(pastOpt.hide){ans.style.display="none";const rr=h("div","row");rr.style.marginTop="6px";btn(rr,"答えと解説を見る",()=>{rr.remove();show()});d.append(rr)}else show();
-  d.append(ans);const r3=h("div","row");r3.style.marginTop="6px";btn(r3,"この問題を解く",()=>startQuiz([q.id],lab+" 問"+nOf(q)));btn(r3,"参考書",()=>go("sec",q.sec));d.append(r3);app.append(d)})}
+  if(hide){ans.style.display="none";const rr=h("div","row");rr.style.marginTop="6px";btn(rr,"答えと解説を見る",()=>{rr.remove();show()});d.append(rr)}else show();
+  d.append(ans);const r3=h("div","row");r3.style.marginTop="6px";btn(r3,"この問題を解く",()=>startQuiz([q.id],lab+" 問"+nOf(q)));btn(r3,"参考書",()=>go("sec",q.sec));d.append(r3);return d}
+let allOpt={order:"year",kw:""};
+function allq(){const top=h("div","card");top.innerHTML=`<h1>全問一覧(1ページ)</h1><div class="sub">過去問${Q.filter(isPast).length}問とオリジナル${Q.filter(q=>!isPast(q)).length}問を、問題・選択肢・正解・解説ごと1ページにまとめました。<b class="ask">赤い下線</b>=問われている内容、<mark class="kw">黄色</mark>=キーワード。不正解の選択肢には「何の説明か」を付けています。</div>`;
+ const r=h("div","row");r.style.marginTop="8px";btn(r,allOpt.order==="year"?"分野順に並べ替え":"年度順に並べ替え",()=>{allOpt.order=allOpt.order==="year"?"sec":"year";go("allq")});top.append(r);
+ const inp=document.createElement("input");inp.placeholder="キーワードで絞り込み(例: SPF、リスク)";inp.value=allOpt.kw;inp.style.cssText="width:100%;font:inherit;padding:8px;margin:8px 0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)";top.append(inp);
+ const idx=h("div","row");idx.style.cssText="gap:6px;font-size:13px";top.append(idx);app.append(top);
+ const box=h("div");app.append(box);
+ const groups=allOpt.order==="year"?[...YEARS.map(([k,l])=>[l,Q.filter(q=>isPast(q)&&yOf(q)===k).sort((a,b)=>nOf(a)-nOf(b))]),["オリジナル問題",Q.filter(q=>!isPast(q))]]:BOOK.map(b=>[b.title,Q.filter(q=>SEC[q.sec].ch===b.id)]);
+ const draw=()=>{box.textContent="";idx.textContent="";const kw=allOpt.kw.trim().toLowerCase();let gi=0;
+  groups.forEach(([lab,qs])=>{const list=kw?qs.filter(q=>(q.q+q.o.join("")+q.ex).toLowerCase().includes(kw)):qs;if(!list.length)return;const id="g"+(gi++);
+   const a=h("a");a.href="#allq";a.textContent=`${lab}(${list.length})`;a.style.cssText="color:var(--ac);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:2px 8px";a.onclick=ev=>{ev.preventDefault();document.getElementById(id).scrollIntoView()};idx.append(a);
+   const hd=h("h2");hd.id=id;hd.textContent=`${lab}(${list.length}問)`;hd.style.margin="18px 0 4px";box.append(hd);
+   list.forEach(q=>{const c=qCard(q,lab,false);const t=c.querySelector("b.grow");if(t&&!isPast(q))t.textContent=srcLabel(q.src);else if(t&&allOpt.order!=="year")t.textContent=(YEARS.find(y=>y[0]===yOf(q))||["",""])[1]+" "+t.textContent;box.append(c)})})};
+ let tm;inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{allOpt.kw=inp.value;draw()},300)};draw()}
 function gloss(){const top=h("div","row");btn(top,"‹ 目次",()=>go("book"));app.append(top);
  const c=h("div","card");c.innerHTML=`<h2>付録 英語の略語・用語一覧</h2><div class="sub">略語は正式名称まで覚えると、意味から答えを推測できます(例: IPSのP=Prevention=防ぐ)。</div>`;
  const inp=document.createElement("input");inp.placeholder="検索(例: SIEM、認証)";inp.style.cssText="width:100%;font:inherit;padding:8px;margin:8px 0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)";c.append(inp);
@@ -179,7 +193,7 @@ function gloss(){const top=h("div","row");btn(top,"‹ 目次",()=>go("book"));a
   cats.forEach(cat=>{const rows=GLOSS.filter(g=>g[2]===cat&&(!q||(g[0]+g[1]).toLowerCase().includes(q)));if(!rows.length)return;box.append(h("h4",null,esc(cat)));const t=h("table");
    rows.forEach(g=>{const tr=h("tr");const a=h("td");a.textContent=g[0];const b=h("td");b.textContent=g[1];tr.append(a,b);t.append(tr)});box.append(t)})};
  inp.oninput=draw;draw()}
-function book(){app.append(h("h1",null,"参考書"));
+function book(){app.append(h("h1",null,"参考書"));{const ac=h("div","card");ac.style.cursor="pointer";ac.innerHTML=`<div class="row"><div class="grow"><b>全問一覧(1ページ)</b><div class="sub">全問の問題・選択肢・正解・解説を1ページで</div></div><span class="sub">›</span></div>`;ac.onclick=()=>go("allq");app.append(ac)}
  {const gc=h("div","card");gc.innerHTML=`<div class="row"><div class="grow"><b>付録 英語の略語・用語一覧</b><div class="sub">${GLOSS.length}語・正式名称つき</div></div><span class="sub">›</span></div>`;gc.style.cursor="pointer";gc.onclick=()=>go("gloss");app.append(gc)}app.append(h("div","sub","★は過去問(公開問題 約480問)での出やすさ。上から順に読めば一通り終わります。"));
  BOOK.forEach(c=>{const st=secStat(qsOfCh(c.id));const d=h("div","card");d.innerHTML=`<h3>${esc(c.title)}</h3><div class="sub">${esc(c.lead)}</div>`;
   if(st.all){const m=h("div","row");m.style.margin="6px 0";const b=bar(st.ok/st.all);b.classList.add("grow");m.append(b,h("span","sub",`${st.ok}/${st.all}`));d.append(m)}
@@ -199,7 +213,7 @@ function secView(sid){const s=SEC[sid];if(!s)return go("book");const c=BOOK.find
 // ---------- 問題集メニュー ----------
 let filt={ch:"all",src:"all",st:"all",n:10};
 function quizMenu(){app.append(h("h1",null,"問題集"));
- {const pc=h("div","card");pc.style.cursor="pointer";const n=Q.filter(isPast).length;pc.innerHTML=`<div class="row"><div class="grow"><b>過去問全集(${n}問)</b><div class="sub">平成28年〜令和8年の全問を、年度別に解説つきで。答えを隠して一問一答もできます。</div></div><span class="sub">›</span></div>`;pc.onclick=()=>go("past");app.append(pc)}
+ {const pc=h("div","card");pc.style.cursor="pointer";const n=Q.filter(isPast).length;pc.innerHTML=`<div class="row"><div class="grow"><b>過去問全集(${n}問)</b><div class="sub">平成28年〜令和8年の全問を、年度別に解説つきで。答えを隠して一問一答もできます。</div></div><span class="sub">›</span></div>`;pc.onclick=()=>go("past");app.append(pc);const ac=h("div","card");ac.style.cursor="pointer";ac.innerHTML=`<div class="row"><div class="grow"><b>全問一覧(1ページ)</b><div class="sub">全問の問題・選択肢・正解・解説を1ページで。キーワード色分けつき。</div></div><span class="sub">›</span></div>`;ac.onclick=()=>go("allq");app.append(ac)}
  const m=h("div","card");m.innerHTML=`<h2>模擬試験</h2><div class="sub">科目A 48問(過去問・オリジナルから出題)＋科目B 12問(令和5〜8年度の本物)。解説は最後にまとめて表示。本番の目安は120分・正答率6割以上。</div>`;
  const r0=h("div","row");r0.style.marginTop="8px";btn(r0,"模擬試験を始める",()=>{const a=shuffle(Q.filter(q=>!isB(q))).slice(0,48).map(q=>q.id);startQuiz([...a,...shuffle(Q.filter(isKB)).map(q=>q.id)],"模擬試験",true)},"main");m.append(r0);app.append(m);
  const c=h("div","card");c.innerHTML=`<h2>条件を選んで解く</h2>`;
@@ -258,7 +272,7 @@ function kRecord(k,ok){const r=R[k.id]||{n:0,c:0,box:0,due:0,h:[]};r.n++;if(ok)r
 let kq=null;
 function cards(){if(kq)return showCard();
  const learned=K.filter(k=>R[k.id]&&R[k.id].last===2).length,dueN=K.filter(k=>R[k.id]&&R[k.id].due<=today()).length,newN=K.filter(k=>!R[k.id]).length;
- const c=h("div","card");c.innerHTML=`<h1>暗記カード</h1><div class="sub">問題文のキーワードを見て、答えを思い出す。思い出せたかを自分で付けると、忘れかけた頃にまた出ます。</div>
+ const c=h("div","card");c.innerHTML=`<h1>暗記カード</h1><div class="sub">キーワードと答えをセットで見て覚える。「覚えた/まだ」を付けると、忘れかけた頃にまた出ます。</div>
  <div class="kpis" style="margin-top:10px"><div><div class="big">${learned}</div><div class="sub">覚えた / ${K.length}</div></div><div><div class="big">${dueN}</div><div class="sub">今日の復習</div></div><div><div class="big">${newN}</div><div class="sub">未学習</div></div></div>`;
  const r=h("div","row");r.style.marginTop="10px";
  btn(r,"今日の暗記(20枚)",()=>startCards([...K.filter(k=>R[k.id]&&R[k.id].due<=today()),...K.filter(k=>!R[k.id])].slice(0,20),"今日の暗記"),"main");
@@ -266,20 +280,20 @@ function cards(){if(kq)return showCard();
  BOOK.forEach(b=>{const ks=K.filter(k=>SEC[k.sec].ch===b.id);if(!ks.length)return;const d=h("div","card");const ok=ks.filter(k=>R[k.id]&&R[k.id].last===2).length;
   d.innerHTML=`<div class="row"><h3 class="grow">${esc(b.title)}</h3><span class="sub">${ok}/${ks.length}</span></div>`;
   const rr=h("div","row");rr.style.marginTop="6px";btn(rr,"この章のカード",()=>startCards(shuffle(ks),b.title));
-  const det=h("details");det.append(h("summary",null,"一覧(答えはタップで表示)"));const t=h("table");
-  ks.forEach(k=>{const tr=h("tr");const a=h("td");a.textContent=k.f;const bb=h("td");const st=R[k.id]?(R[k.id].last===2?"✓ ":"△ "):"";btn(bb,st+"？ 表示",()=>{bb.innerHTML=esc(st)+annotate(esc(k.b))+(k.n?"<div class=sub>"+esc(k.n)+"</div>":"")});tr.append(a,bb);t.append(tr)});
+  const det=h("details");det.open=true;det.append(h("summary",null,"一覧"));const t=h("table");
+  ks.forEach(k=>{const tr=h("tr");const a=h("td");a.textContent=k.f;const bb=h("td");const st=R[k.id]?(R[k.id].last===2?"✓ ":"△ "):"";bb.innerHTML=esc(st)+annotate(esc(k.b))+(k.n?"<div class=sub>"+esc(k.n)+"</div>":"");tr.append(a,bb);t.append(tr)});
   det.append(t);d.append(rr,det);app.append(d)})}
 function startCards(list,name){if(!list.length)return toast("該当するカードがありません");kq={list,name,pos:0,ok:0};showCard()}
 function showCard(){app.textContent="";scrollTo(0,0);const z=kq;
- if(z.pos>=z.list.length){const c=h("div","card");c.innerHTML=`<h2>${esc(z.name)} 終了</h2><div class="big">${z.ok} / ${z.list.length}枚 思い出せた</div><div class="sub">思い出せなかった札は今日中にもう一度、思い出せた札は1日後→3日後→7日後→14日後に出ます。</div>`;
+ if(z.pos>=z.list.length){const c=h("div","card");c.innerHTML=`<h2>${esc(z.name)} 終了</h2><div class="big">${z.ok} / ${z.list.length}枚 覚えた</div><div class="sub">「まだ」の札は今日中にもう一度、覚えた札は1日後→3日後→7日後→14日後に出ます。</div>`;
   const miss=z.list.filter(k=>R[k.id]&&R[k.id].last===0);const r=h("div","row");r.style.marginTop="10px";if(miss.length)btn(r,`まだの${miss.length}枚をもう一度`,()=>startCards(shuffle(miss),"もう一度"),"main");btn(r,"暗記トップへ",()=>{kq=null;go("cards")});c.append(r);app.append(c);
   if(!z.saved){z.saved=1;putSess({t:Date.now(),day:today(),name:"暗記:"+z.name,n:z.list.length,ok:z.ok,sure:z.ok,min:0,by:{},cards:true})}return}
  const k=z.list[z.pos];const c=h("div","card");c.style.minHeight="260px";
  const hd=h("div","row");hd.append(h("span","sub grow",`${esc(z.name)}　${z.pos+1} / ${z.list.length}`));btn(hd,"やめる",()=>{kq=null;go("cards")});c.append(hd);
- c.append(h("div","sub",esc(SEC[k.sec].title)));const f=h("div");f.style.cssText="font-size:20px;font-weight:700;margin:18px 0";f.textContent="「"+k.f+"」といえば？";c.append(f);
+ c.append(h("div","sub",esc(SEC[k.sec].title)));const f=h("div");f.style.cssText="font-size:20px;font-weight:700;margin:18px 0";f.textContent="「"+k.f+"」";c.append(f);
  const ans=h("div");c.append(ans);const r=h("div","row");c.append(r);
- btn(r,"答えを見る",()=>{r.textContent="";ans.innerHTML=`<div style="font-size:20px;font-weight:700;color:var(--ac)">${annotate(esc(k.b))}</div>${k.n?`<div class="tip">${esc(k.n)}</div>`:""}`;
-  btn(r,"まだ",()=>{kRecord(k,false);z.pos++;showCard()});const sp=h("div","grow");r.append(sp);btn(r,"思い出せた",()=>{kRecord(k,true);z.ok++;z.pos++;showCard()},"main")},"main");
+ ans.innerHTML=`<div style="font-size:20px;font-weight:700;color:var(--ac)">${annotate(esc(k.b))}</div>${k.n?`<div class="tip">${esc(k.n)}</div>`:""}`;
+ btn(r,"まだ",()=>{kRecord(k,false);z.pos++;showCard()});{const sp=h("div","grow");r.append(sp)}btn(r,"覚えた",()=>{kRecord(k,true);z.ok++;z.pos++;showCard()},"main");
  app.append(c)}
 // ---------- 記録 ----------
 function stats(){app.append(h("h1",null,"学習記録"));
@@ -301,5 +315,6 @@ function stats(){app.append(h("h1",null,"学習記録"));
   for(const[id,v]of Object.entries(d.R||{})){if(!R[id]||(v.u||0)>(R[id].u||0)){R[id]=v;n++;if(db){try{await db.doc("progress/"+id).set(v)}catch(e){}}}}
   const have=new Set(S.map(x=>x.t));for(const x of d.S||[]){if(!have.has(x.t)){S.push(x);if(db){try{await db.doc("sessions/s"+x.t).set(x)}catch(e){}}}}S.sort((a,b)=>a.t-b.t);saveLocal();toast(n+"件の記録を取り込みました");go("stats")}catch(err){toast("記録データの形式が正しくありません")}},"main");m.append(mr2);app.append(m)}
 
-const start=(location.hash||"").slice(1);go(["home","book","quiz","cards","stats","past"].includes(start)?start:"home");
+addEventListener("hashchange",()=>{const v=(location.hash||"").slice(1);if(v&&v!==view&&["home","book","quiz","cards","stats","past","allq"].includes(v)){quiz=null;kq=null;go(v)}});
+const start=(location.hash||"").slice(1);go(["home","book","quiz","cards","stats","past","allq"].includes(start)?start:"home");
 </script></body></html>
