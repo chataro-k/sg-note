@@ -233,14 +233,14 @@ function showQ(){app.textContent="";scrollTo(0,0);const z=quiz;if(z.pos>=z.ids.l
  const q=QM[z.ids[z.pos]],s=SEC[q.sec];const c=h("div","card");
  const hd=h("div","row");hd.append(h("span","sub grow",`${esc(z.name)}　${z.pos+1} / ${z.ids.length}`));if(z.mock){const t=h("span","sub");const tick=()=>{const m=Math.floor((Date.now()-z.t0)/6e4);t.textContent=`経過 ${m}分 / 120分`};tick();clearInterval(showQ.iv);showQ.iv=setInterval(tick,15000);hd.append(t)}btn(hd,"やめる",()=>{clearInterval(showQ.iv);if(z.ans.length&&!confirmBox())return;quiz=null;go("quiz")});c.append(hd);
  c.append(h("div","sub",`${esc(s.chTitle)} › ${esc(s.title)}`));
- if(q.fig&&isKB(q)){const f=h("div","bcase",q.fig);c.append(f)}const p=h("p");p.textContent=q.q;p.style.whiteSpace="pre-wrap";c.append(p);if(q.fig&&!isKB(q)){const f=h("div","fig",q.fig);c.append(f)}
+ if(q.fig&&isKB(q)){const f=h("div","bcase",q.fig);c.append(f)}const K=(window.KEYS||{})[q.id];const p=h("p");p.innerHTML=hl(q.q,K&&K[0],"qk");p.style.whiteSpace="pre-wrap";c.append(p);if(q.fig&&!isKB(q)){const f=h("div","fig",q.fig);c.append(f)}
  let sure=true;const lab=h("label","sub");const cb=document.createElement("input");cb.type="checkbox";cb.onchange=()=>sure=!cb.checked;lab.append(cb," 自信なし(勘で選んだ)");c.append(lab);
  const bs=q.o.map((o,i)=>{const b=h("button","opt");b.innerHTML=`<b>${LB[i]}</b><span>${esc(o)}</span>`;b.onclick=()=>pick(i);c.append(b);return b});
  app.append(c);
  function pick(i){const ok=i===q.a;record(q,ok,sure);z.ans.push({id:q.id,pick:i,ok,sure});bs.forEach(b=>b.disabled=true);cb.disabled=true;
   if(z.mock){z.pos++;return showQ()}
-  bs[q.a].classList.add("ok");if(!ok)bs[i].classList.add("ng");bs.forEach((b,n)=>{const w=h("span","why");w.innerHTML=noteHTML(q,n);b.append(w)});
-  const r=h("div","res "+(ok?"good":"bad"));r.innerHTML=`<b>${ok?(sure?"○ 正解":"○ 正解(勘なので復習に入れます)"):"× 不正解　正解は "+LB[q.a]}</b><div>${annotate(esc(q.ex))}</div><div class="tip">${esc(q.tip)}</div><div class="sub">${esc(srcLabel(q.src))}</div>`;
+  bs[q.a].classList.add("ok");if(!ok)bs[i].classList.add("ng");if(K){bs[q.a].querySelector("span").innerHTML=hl(q.o[q.a],K[1],"ak")}bs.forEach((b,n)=>{const w=h("span","why");w.innerHTML=noteHTML(q,n);b.append(w)});
+  const r=h("div","res "+(ok?"good":"bad"));r.innerHTML=`<b>${ok?(sure?"○ 正解":"○ 正解(勘なので復習に入れます)"):"× 不正解　正解は "+LB[q.a]}</b>${K?`<div class="kimo"><span class="kl">問題のキモ</span><mark class="qk">${esc(K[0])}</mark><span class="arw">→</span><span class="kl">答えのキモ</span><mark class="ak">${esc(K[1])}</mark></div>`:""}<div>${annotate(esc(q.ex))}</div><div class="tip">${esc(q.tip)}</div><div class="sub">${esc(srcLabel(q.src))}</div>`;
   const rr=h("div","row");rr.style.marginTop="8px";btn(rr,"参考書で確認",()=>{const keep=quiz;quiz=null;go("sec",q.sec);const back=h("div","card");btn(back,"‹ 問題に戻る",()=>{quiz=keep;quiz.pos++;view="quiz";showQ()},"main");app.prepend(back)});const sp=h("div","grow");rr.append(sp);btn(rr,z.pos+1<z.ids.length?"次へ":"結果を見る",()=>{z.pos++;showQ()},"main");r.append(rr);c.append(r);r.scrollIntoView({block:"nearest"})}}
 function confirmBox(){return true}
 async function getFeedback(z,sess,out,b){let sample=null;try{sample=await claude.use("sample")}catch(e){}
