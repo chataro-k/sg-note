@@ -172,18 +172,18 @@ function qCard(q,lab,hide){const d=h("div","card");const st=R[q.id]?(R[q.id].las
   const show=()=>{ans.style.display="";ol.querySelectorAll("[data-i]").forEach(x=>{x.classList.add(+x.dataset.i===q.a?"opt-ok":"opt-ng");x.querySelector(".why").style.display=""})};
   if(hide){ans.style.display="none";const rr=h("div","row");rr.style.marginTop="6px";btn(rr,"答えと解説を見る",()=>{rr.remove();show()});d.append(rr)}else show();
   d.append(ans);const r3=h("div","row");r3.style.marginTop="6px";btn(r3,"この問題を解く",()=>startQuiz([q.id],lab+" 問"+nOf(q)));btn(r3,"参考書",()=>go("sec",q.sec));d.append(r3);return d}
-let allOpt={order:"year",kw:""};
+let allOpt={order:"sec",kw:""};
 function allq(){const top=h("div","card");top.innerHTML=`<h1>全問一覧(1ページ)</h1><div class="sub">過去問${Q.filter(isPast).length}問とオリジナル${Q.filter(q=>!isPast(q)).length}問を、問題・選択肢・正解・解説ごと1ページにまとめました。<b class="ask">赤い下線</b>=問われている内容、<mark class="kw">黄色</mark>=キーワード。不正解の選択肢には「何の説明か」を付けています。</div>`;
  const r=h("div","row");r.style.marginTop="8px";btn(r,allOpt.order==="year"?"分野順に並べ替え":"年度順に並べ替え",()=>{allOpt.order=allOpt.order==="year"?"sec":"year";go("allq")});top.append(r);
  const inp=document.createElement("input");inp.placeholder="キーワードで絞り込み(例: SPF、リスク)";inp.value=allOpt.kw;inp.style.cssText="width:100%;font:inherit;padding:8px;margin:8px 0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)";top.append(inp);
  const idx=h("div","row");idx.style.cssText="gap:6px;font-size:13px";top.append(idx);app.append(top);
  const box=h("div");app.append(box);
- const groups=allOpt.order==="year"?[...YEARS.map(([k,l])=>[l,Q.filter(q=>isPast(q)&&yOf(q)===k).sort((a,b)=>nOf(a)-nOf(b))]),["オリジナル問題",Q.filter(q=>!isPast(q))]]:BOOK.map(b=>[b.title,Q.filter(q=>SEC[q.sec].ch===b.id)]);
+ const groups=allOpt.order==="year"?[...YEARS.map(([k,l])=>[l,Q.filter(q=>isPast(q)&&yOf(q)===k).sort((a,b)=>nOf(a)-nOf(b))]),["オリジナル問題",Q.filter(q=>!isPast(q))]]:BOOK.map(b=>{const so=b.secs.map(x=>x.id);const yo=YEARS.map(y=>y[0]);return[b.title,Q.filter(q=>SEC[q.sec].ch===b.id).sort((x,y)=>so.indexOf(x.sec)-so.indexOf(y.sec)||(isPast(y)-isPast(x))||yo.indexOf(yOf(x))-yo.indexOf(yOf(y))||nOf(x)-nOf(y))]});
  const draw=()=>{box.textContent="";idx.textContent="";const kw=allOpt.kw.trim().toLowerCase();let gi=0;
   groups.forEach(([lab,qs])=>{const list=kw?qs.filter(q=>(q.q+q.o.join("")+q.ex).toLowerCase().includes(kw)):qs;if(!list.length)return;const id="g"+(gi++);
    const a=h("a");a.href="#allq";a.textContent=`${lab}(${list.length})`;a.style.cssText="color:var(--ac);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:2px 8px";a.onclick=ev=>{ev.preventDefault();document.getElementById(id).scrollIntoView()};idx.append(a);
    const hd=h("h2");hd.id=id;hd.textContent=`${lab}(${list.length}問)`;hd.style.margin="18px 0 4px";box.append(hd);
-   list.forEach(q=>{const c=qCard(q,lab,false);const t=c.querySelector("b.grow");if(t&&!isPast(q))t.textContent=srcLabel(q.src);else if(t&&allOpt.order!=="year")t.textContent=(YEARS.find(y=>y[0]===yOf(q))||["",""])[1]+" "+t.textContent;box.append(c)})})};
+   let ps="";list.forEach(q=>{if(allOpt.order==="sec"&&q.sec!==ps){ps=q.sec;const sh=h("h3");sh.textContent="■ "+SEC[q.sec].title+"("+list.filter(x=>x.sec===q.sec).length+"問)";sh.style.cssText="margin:14px 0 2px;color:var(--ac)";box.append(sh)}const c=qCard(q,lab,false);const t=c.querySelector("b.grow");if(t&&!isPast(q))t.textContent=srcLabel(q.src);else if(t&&allOpt.order!=="year")t.textContent=(YEARS.find(y=>y[0]===yOf(q))||["",""])[1]+" "+t.textContent;box.append(c)})})};
  let tm;inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{allOpt.kw=inp.value;draw()},300)};draw()}
 function gloss(){const top=h("div","row");btn(top,"‹ 目次",()=>go("book"));app.append(top);
  const c=h("div","card");c.innerHTML=`<h2>付録 英語の略語・用語一覧</h2><div class="sub">略語は正式名称まで覚えると、意味から答えを推測できます(例: IPSのP=Prevention=防ぐ)。</div>`;
