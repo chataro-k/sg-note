@@ -23,7 +23,7 @@ nav button{border:0;background:none;flex:1;max-width:160px;font-size:13px;color:
 .secitem{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}.secitem:first-child{border-top:0}
 .star{color:var(--warn);font-size:12px;letter-spacing:1px}
 details>summary{cursor:pointer;color:var(--ac);margin-top:8px}
-table.fig{width:auto;max-width:100%;border:1px solid var(--line);margin:8px 0}table.fig th,table.fig td{border:1px solid var(--line);padding:4px 8px}ol.fig{margin:8px 0;padding-left:1.2em}.fig{font-size:14px}mark.kw{background:#ffe58a;color:#1a2230;border-radius:3px;padding:0 2px}@media(prefers-color-scheme:dark){mark.kw{background:#6b5a12;color:#fff6d6}}b.ask{color:var(--ng);text-decoration:underline}.why{display:block;font-size:13px;color:var(--sub);margin:2px 0 0 1.6em}.why b{color:var(--fg)}.opt-ok{background:var(--oks);border-left:4px solid var(--ok)}.opt-ng{border-left:4px solid var(--line)}.en{color:var(--sub);font-size:.82em;font-weight:400;margin-left:2px}.big{font-size:28px;font-weight:700;line-height:1.2}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpis>div{background:var(--bg);border-radius:10px;padding:8px;text-align:center}
+table.fig{width:auto;max-width:100%;border:1px solid var(--line);margin:8px 0}table.fig th,table.fig td{border:1px solid var(--line);padding:4px 8px}ol.fig{margin:8px 0;padding-left:1.2em}.fig{font-size:14px}mark.kw{background:#ffe58a;color:#1a2230;border-radius:3px;padding:0 2px}@media(prefers-color-scheme:dark){mark.kw{background:#6b5a12;color:#fff6d6}}b.ask{color:var(--ng);text-decoration:underline}.bcase{border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14.5px;max-height:none}.bcase p{margin:6px 0;text-indent:1em}.why{display:block;font-size:13px;color:var(--sub);margin:2px 0 0 1.6em}.why b{color:var(--fg)}.opt-ok{background:var(--oks);border-left:4px solid var(--ok)}.opt-ng{border-left:4px solid var(--line)}.en{color:var(--sub);font-size:.82em;font-weight:400;margin-left:2px}.big{font-size:28px;font-weight:700;line-height:1.2}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpis>div{background:var(--bg);border-radius:10px;padding:8px;text-align:center}
 #toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:14px;display:none}
 </style></head><body>
 <main id="app"><div class="card">読み込み中…</div></main>
@@ -31,11 +31,11 @@ table.fig{width:auto;max-width:100%;border:1px solid var(--line);margin:8px 0}ta
 <div id="toast"></div>
 <script src="book.js"></script><script src="questions.js"></script>
 <script>window.SKIPS={};window.P=(id,sec,q,o,a,ex,tip,fig)=>{const m=id.match(/^([a-z])(\d+)([ha]?)-(\d+)$/);window.QS.push([id,m[1].toUpperCase()+m[2]+m[3]+"-"+m[4],sec,q,o,a,ex,tip,fig])};window.SKIP=(y,ns)=>{window.SKIPS[y]=ns};</script>
-<script src="past/r1a.js"></script><script src="past/h31h.js"></script><script src="past/h30a.js"></script><script src="past/h30h.js"></script><script src="past/h29a.js"></script><script src="past/h29h.js"></script><script src="past/h28a.js"></script><script src="past/h28h.js"></script><script>window.NOTES={};window.N=(id,o)=>{window.NOTES[id]=o};</script><script src="past/figs.js"></script><script src="past/notes1.js"></script><script src="past/notes2.js"></script><script src="past/notes3.js"></script><script src="past/notes4.js"></script><script src="past/notes5.js"></script><script src="flash.js"></script><script src="glossary.js"></script>
+<script src="past/r1a.js"></script><script src="past/h31h.js"></script><script src="past/h30a.js"></script><script src="past/h30h.js"></script><script src="past/h29a.js"></script><script src="past/h29h.js"></script><script src="past/h28a.js"></script><script src="past/h28h.js"></script><script>window.NOTES={};window.N=(id,o)=>{window.NOTES[id]=o};</script><script src="past/figs.js"></script><script src="past/kb.js"></script><script src="past/notes1.js"></script><script src="past/notes2.js"></script><script src="past/notes3.js"></script><script src="past/notes4.js"></script><script src="past/notes5.js"></script><script src="flash.js"></script><script src="glossary.js"></script>
 <script>
 "use strict";
 const EXAM=new Date("2026-12-25T00:00:00+09:00");
-const LB=["ア","イ","ウ","エ"],IV=[0,1,3,7,14];
+const LB=["ア","イ","ウ","エ","オ","カ","キ","ク","ケ","コ"],IV=[0,1,3,7,14];
 const PLAN={"12-08":["c3","第3章 暗号と認証"],"12-09":["c5","第5章 マネジメント"],"12-10":["c6","第6章 法律・基準"],"12-11":["rest","休み(復習だけでもOK)"],"12-12":["rest","休み(復習だけでもOK)"],"12-13":["c1c2","第1・2章 基本と攻撃手法"],"12-14":["c4","第4章 防御の技術"],"12-15":["c7","第7章 監査・サービス・IT基礎"],"12-16":["c8","科目B風問題"],"12-17":["rest","休み(復習だけでもOK)"],"12-18":["weak","弱点の論点＋科目B"],"12-19":["mock","模擬試験 1回目"],"12-20":["wrong","模擬試験の間違い直し"],"12-21":["weak","弱点の論点"],"12-22":["mock","模擬試験 2回目"],"12-23":["wrong","間違えた問題の総ざらい"],"12-24":["light","前日の軽い確認(10問)"]};
 const Q=window.QS.map(a=>({id:a[0],src:a[1],sec:a[2],q:a[3],o:a[4],a:a[5],ex:a[6],tip:a[7],fig:a[8]}));
 const QM=Object.fromEntries(Q.map(q=>[q.id,q]));
@@ -49,7 +49,7 @@ function srcLabel(s){
  const era=m[1]==="R"?(m[2]==="1"?"令和元":"令和"+m[2]):"平成"+m[2];
  if(!m[3])return `出典：${era}年度 情報セキュリティマネジメント試験 公開問題 科目A・B 問${m[4]}`;
  return `出典：${era}年度 ${m[3]==="h"?"春期":"秋期"} 情報セキュリティマネジメント試験 午前 問${m[4]}`}
-const isPast=q=>!q.src.startsWith("orig"),isB=q=>q.src==="origB";
+const isPast=q=>!q.src.startsWith("orig"),isKB=q=>/^R[5-8]-1[3-5]$/.test(q.src),isB=q=>q.src==="origB"||isKB(q);
 
 // ---------- 英語表記 ----------
 const GL=[...window.GLOSS].sort((a,b)=>b[0].length-a[0].length).map(([t,e])=>{const x=t.replace(/[.*+?^${}()|[\]\\\/]/g,"\\$&");const ascii=/^[\x00-\x7f]+$/.test(t);return{t,e,re:new RegExp(ascii?`(?<![A-Za-z0-9/])${x}(?![A-Za-z0-9])`:x)}});
@@ -100,7 +100,7 @@ function todayTask(){const p=PLAN[dayKey()];if(!p)return null;const [k,title]=p;
  const notM=id=>!mastered(QM[id]);const dueIds=Q.filter(due).map(q=>q.id);
  const weakIds=Q.filter(q=>R[q.id]&&R[q.id].last<2).map(q=>q.id);
  if(k==="rest")ids=dueIds.slice(0,10);
- else if(k==="mock"){mock=true;ids=[...shuffle(Q.filter(q=>!isB(q))).slice(0,48).map(q=>q.id),...Q.filter(isB).map(q=>q.id)]}
+ else if(k==="mock"){mock=true;ids=[...shuffle(Q.filter(q=>!isB(q))).slice(0,48).map(q=>q.id),...shuffle(Q.filter(isKB)).map(q=>q.id)]}
  else if(k==="wrong"||k==="weak")ids=[...new Set([...weakIds,...dueIds])].slice(0,20);
  else if(k==="light")ids=shuffle([...new Set([...weakIds,...dueIds,...Q.map(q=>q.id)])]).slice(0,10);
  else if(k==="c8")ids=Q.filter(isB).map(q=>q.id);
@@ -162,8 +162,9 @@ function past(y){if(!y){const top=h("div","card");top.innerHTML=`<h1>過去問�
  const key=y.replace(/^([RH])/,m=>m.toLowerCase());const sk=window.SKIPS[key];if(sk&&sk.length)c.append(h("div","sub",`未収録: 問${sk.join("・問")}(法改正で正解がなくなった没問)`));
  app.append(c);
  qs.filter(q=>pastOpt.only==="all"||!R[q.id]||R[q.id].last<2).forEach(q=>{const d=h("div","card");const st=R[q.id]?(R[q.id].last===2?'<span class="pill">✓ 自信あり</span>':R[q.id].last===1?'<span class="pill">△ 勘で正解</span>':'<span class="pill" style="color:var(--ng)">× 前回まちがい</span>'):'<span class="sub">未回答</span>';
-  d.innerHTML=`<div class="row"><b class="grow">問${nOf(q)}</b>${st}</div><div class="sub">${esc(SEC[q.sec].title)}</div><p style="white-space:pre-wrap;margin:6px 0">${hl(q.q)}</p>`;
-  if(q.fig)d.append(h("div","fig",q.fig));
+  d.innerHTML=`<div class="row"><b class="grow">${isKB(q)?"科目B ":""}問${nOf(q)}</b>${st}</div><div class="sub">${esc(SEC[q.sec].title)}</div>`;
+  if(q.fig&&isKB(q))d.append(h("div","bcase",q.fig));const qp=h("p");qp.style.cssText="white-space:pre-wrap;margin:6px 0";qp.innerHTML=hl(q.q);d.append(qp);
+  if(q.fig&&!isKB(q))d.append(h("div","fig",q.fig));
   const notes=optNotes(q.ex);const ol=h("div");q.o.forEach((o,i)=>{const x=h("div");x.style.cssText="padding:5px 8px;border-radius:8px;margin:3px 0";x.innerHTML=`<b style="color:var(--ac)">${LB[i]}</b> ${hl(o)}`;x.dataset.i=i;
    const w=h("span","why");w.innerHTML=noteHTML(q,i);w.style.display="none";x.append(w);ol.append(x)});d.append(ol);
   const ans=h("div");ans.innerHTML=`<div class="res good"><b>正解 ${LB[q.a]}</b><div>${annotate(esc(q.ex))}</div><div class="tip">${esc(q.tip)}</div></div>`;
@@ -189,7 +190,7 @@ function secView(sid){const s=SEC[sid];if(!s)return go("book");const c=BOOK.find
  const d=h("div","card");d.innerHTML=`<div class="sub">${esc(c.title)}</div><h2>${esc(s.title)}</h2><div><span class="star">${"★".repeat(s.star)}${"☆".repeat(3-s.star)}</span> <span class="sub">${esc(s.freq)}</span></div>`+annotate(s.body);app.append(d);
  const ids=qsOfSec(sid);const qd=h("div","card");
  if(ids.length){const st=secStat(ids);qd.innerHTML=`<b>この論点の問題 ${ids.length}問</b><div class="sub">過去問 ${ids.filter(i=>isPast(QM[i])).length}問・オリジナル ${ids.filter(i=>!isPast(QM[i])).length}問 ／ 自信ありで正解 ${st.ok}問</div>`;const r=h("div","row");r.style.marginTop="8px";btn(r,"この論点を解く",()=>startQuiz(ids,s.title),"main");if(i===c.secs.length-1)btn(r,"この章をまとめて解く",()=>startQuiz(qsOfCh(c.id),c.title));qd.append(r)}
- else{qd.innerHTML=`<b>科目Bの練習</b><div class="sub">オリジナルの科目B風問題 ${Q.filter(isB).length}問</div>`;const r=h("div","row");r.style.marginTop="8px";btn(r,"科目B風問題を解く",()=>startQuiz(Q.filter(isB).map(q=>q.id),"科目B風"),"main");qd.append(r)}
+ else{qd.innerHTML=`<b>科目Bの練習</b><div class="sub">本物(令和5〜8年度) ${Q.filter(isKB).length}問・オリジナル ${Q.filter(q=>q.src==="origB").length}問</div>`;const r=h("div","row");r.style.marginTop="8px";btn(r,"オリジナルから解く",()=>startQuiz(Q.filter(q=>q.src==="origB").map(q=>q.id),"科目B風"));btn(r,"本物の科目Bを解く",()=>startQuiz(Q.filter(isKB).map(q=>q.id),"科目B(本物)"),"main");qd.append(r)}
  {const ks=K.filter(k=>k.sec===sid);if(ks.length){const r=h("div","row");r.style.marginTop="8px";btn(r,`この論点の暗記カード(${ks.length}枚)`,()=>{go("cards");startCards(shuffle(ks),s.title)});qd.append(r)}}
  app.append(qd);
  const nv=h("div","row");const all=Object.keys(SEC);const k=all.indexOf(sid);
@@ -199,12 +200,12 @@ function secView(sid){const s=SEC[sid];if(!s)return go("book");const c=BOOK.find
 let filt={ch:"all",src:"all",st:"all",n:10};
 function quizMenu(){app.append(h("h1",null,"問題集"));
  {const pc=h("div","card");pc.style.cursor="pointer";const n=Q.filter(isPast).length;pc.innerHTML=`<div class="row"><div class="grow"><b>過去問全集(${n}問)</b><div class="sub">平成28年〜令和8年の全問を、年度別に解説つきで。答えを隠して一問一答もできます。</div></div><span class="sub">›</span></div>`;pc.onclick=()=>go("past");app.append(pc)}
- const m=h("div","card");m.innerHTML=`<h2>模擬試験</h2><div class="sub">科目A風48問＋科目B風${Q.filter(isB).length}問。解説は最後にまとめて表示。本番の目安は120分・正答率6割以上。</div>`;
- const r0=h("div","row");r0.style.marginTop="8px";btn(r0,"模擬試験を始める",()=>{const a=shuffle(Q.filter(q=>!isB(q))).slice(0,48).map(q=>q.id);startQuiz([...a,...Q.filter(isB).map(q=>q.id)],"模擬試験",true)},"main");m.append(r0);app.append(m);
+ const m=h("div","card");m.innerHTML=`<h2>模擬試験</h2><div class="sub">科目A 48問(過去問・オリジナルから出題)＋科目B 12問(令和5〜8年度の本物)。解説は最後にまとめて表示。本番の目安は120分・正答率6割以上。</div>`;
+ const r0=h("div","row");r0.style.marginTop="8px";btn(r0,"模擬試験を始める",()=>{const a=shuffle(Q.filter(q=>!isB(q))).slice(0,48).map(q=>q.id);startQuiz([...a,...shuffle(Q.filter(isKB)).map(q=>q.id)],"模擬試験",true)},"main");m.append(r0);app.append(m);
  const c=h("div","card");c.innerHTML=`<h2>条件を選んで解く</h2>`;
  const sel=(label,key,opts)=>{const w=h("label","row");w.style.margin="6px 0";w.append(h("span","sub",label));const s=document.createElement("select");s.style.cssText="font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);flex:1";opts.forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;if(String(filt[key])===String(v))o.selected=true;s.append(o)});s.onchange=()=>{filt[key]=key==="n"?+s.value:s.value;cnt()};w.append(s);c.append(w)};
  sel("章　","ch",[["all","すべて"],...BOOK.map(b=>[b.id,b.title])]);
- sel("種類","src",[["all","すべて"],["past","過去問だけ"],["orig","オリジナルだけ"],["b","科目B風だけ"]]);
+ sel("種類","src",[["all","すべて"],["past","過去問だけ"],["orig","オリジナルだけ"],["b","科目B(本物+オリジナル)"]]);
  sel("状態","st",[["all","すべて"],["new","未回答"],["wrong","前回まちがい・自信なし"],["due","復習の期限が来た"]]);
  sel("問題数","n",[[10,"10問"],[20,"20問"],[999,"全部"]]);
  const info=h("div","sub");c.append(info);const r=h("div","row");r.style.marginTop="8px";btn(r,"この条件で解く",()=>{const ids=filtered();if(!ids.length)return toast("該当する問題がありません");startQuiz(shuffle(ids).slice(0,filt.n),"条件指定")},"main");c.append(r);
@@ -219,7 +220,7 @@ function showQ(){app.textContent="";scrollTo(0,0);const z=quiz;if(z.pos>=z.ids.l
  const q=QM[z.ids[z.pos]],s=SEC[q.sec];const c=h("div","card");
  const hd=h("div","row");hd.append(h("span","sub grow",`${esc(z.name)}　${z.pos+1} / ${z.ids.length}`));if(z.mock){const t=h("span","sub");const tick=()=>{const m=Math.floor((Date.now()-z.t0)/6e4);t.textContent=`経過 ${m}分 / 120分`};tick();clearInterval(showQ.iv);showQ.iv=setInterval(tick,15000);hd.append(t)}btn(hd,"やめる",()=>{clearInterval(showQ.iv);if(z.ans.length&&!confirmBox())return;quiz=null;go("quiz")});c.append(hd);
  c.append(h("div","sub",`${esc(s.chTitle)} › ${esc(s.title)}`));
- const p=h("p");p.textContent=q.q;p.style.whiteSpace="pre-wrap";c.append(p);if(q.fig){const f=h("div","fig",q.fig);c.append(f)}
+ if(q.fig&&isKB(q)){const f=h("div","bcase",q.fig);c.append(f)}const p=h("p");p.textContent=q.q;p.style.whiteSpace="pre-wrap";c.append(p);if(q.fig&&!isKB(q)){const f=h("div","fig",q.fig);c.append(f)}
  let sure=true;const lab=h("label","sub");const cb=document.createElement("input");cb.type="checkbox";cb.onchange=()=>sure=!cb.checked;lab.append(cb," 自信なし(勘で選んだ)");c.append(lab);
  const bs=q.o.map((o,i)=>{const b=h("button","opt");b.innerHTML=`<b>${LB[i]}</b><span>${esc(o)}</span>`;b.onclick=()=>pick(i);c.append(b);return b});
  app.append(c);
