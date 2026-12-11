@@ -117,7 +117,7 @@ function recommend(n){const out=[],add=q=>{if(out.length<n&&!out.includes(q.id))
  BOOK.forEach(c=>Q.filter(q=>SEC[q.sec].ch===c.id&&!R[q.id]&&!isB(q)).forEach(add));Q.filter(q=>!R[q.id]).forEach(add);return out}
 function home(){const d=Math.ceil((EXAM-Date.now())/864e5);const c=h("div","card");
  const tried=Q.filter(q=>R[q.id]).length,ms=Q.filter(mastered).length,dueN=Q.filter(due).length;
- c.innerHTML=`<h1>SG合格ノート</h1><div class="sub">試験日 12月25日まで あと<b>${d>0?d:0}</b>日</div>
+ c.innerHTML=`<h1>SG合格ノート <span class="sub" style="font-size:12px;font-weight:400">版 12/11-2${(window.BOOK||[]).length===10?"":" ⚠古いbook.js"}</span></h1><div class="sub">試験日 12月25日まで あと<b>${d>0?d:0}</b>日</div>
  <div class="kpis" style="margin-top:10px"><div><div class="big">${tried}</div><div class="sub">解いた問題 / ${Q.length}</div></div><div><div class="big">${ms}</div><div class="sub">自信ありで正解</div></div><div><div class="big">${dueN}</div><div class="sub">今日の復習</div></div></div>`;
  const tk=todayTask();if(tk){const k=h("div","card");k.style.borderColor="var(--ac)";const dn=doneToday();
   k.innerHTML=`<div class="sub">今日の課題(${dayKey().replace("-","/")})</div><h2>${dn?"✓ ":""}${esc(tk.title)}</h2><div class="sub">${dn?"今日の課題は完了しました。追加で解いてもOKです。":`${tk.ids.length}問。解き終わるとClaudeが採点結果を講評します。${tk.rest?"":"先に参考書の該当章を読むと効果的です。"}`}</div>`;
