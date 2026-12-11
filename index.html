@@ -31,14 +31,15 @@ table.fig{width:auto;max-width:100%;border:1px solid var(--line);margin:8px 0}ta
 <div id="toast"></div>
 <script src="book.js"></script><script src="questions.js"></script>
 <script>window.SKIPS={};window.P=(id,sec,q,o,a,ex,tip,fig)=>{const m=id.match(/^([a-z])(\d+)([ha]?)-(\d+)$/);window.QS.push([id,m[1].toUpperCase()+m[2]+m[3]+"-"+m[4],sec,q,o,a,ex,tip,fig])};window.SKIP=(y,ns)=>{window.SKIPS[y]=ns};</script>
-<script src="past/r1a.js"></script><script src="past/h31h.js"></script><script src="past/h30a.js"></script><script src="past/h30h.js"></script><script src="past/h29a.js"></script><script src="past/h29h.js"></script><script src="past/h28a.js"></script><script src="past/h28h.js"></script><script>window.NOTES={};window.N=(id,o)=>{window.NOTES[id]=o};</script><script src="past/figs.js"></script><script src="past/kb.js"></script><script src="past/notes1.js"></script><script src="past/notes2.js"></script><script src="past/notes3.js"></script><script src="past/notes4.js"></script><script src="past/notes5.js"></script><script src="past/keys.js"></script><script src="flash.js"></script><script src="glossary.js"></script><script src="terms.js"></script>
+<script src="past/r1a.js"></script><script src="past/h31h.js"></script><script src="past/h30a.js"></script><script src="past/h30h.js"></script><script src="past/h29a.js"></script><script src="past/h29h.js"></script><script src="past/h28a.js"></script><script src="past/h28h.js"></script><script>window.NOTES={};window.N=(id,o)=>{window.NOTES[id]=o};</script><script src="past/figs.js"></script><script src="past/kb.js"></script><script src="past/notes1.js"></script><script src="past/notes2.js"></script><script src="past/notes3.js"></script><script src="past/notes4.js"></script><script src="past/notes5.js"></script><script src="past/keys.js"></script><script src="past/dups.js"></script><script src="flash.js"></script><script src="glossary.js"></script><script src="terms.js"></script>
 <script>
 "use strict";
 const EXAM=new Date("2026-12-25T00:00:00+09:00");
 const LB=["ア","イ","ウ","エ","オ","カ","キ","ク","ケ","コ"],IV=[0,1,3,7,14];
 const PLAN={"12-08":["c3","第3章 暗号と認証"],"12-09":["c5","第5章 マネジメント"],"12-10":["c6","第6章 法律・基準"],"12-11":["rest","休み(復習だけでもOK)"],"12-12":["rest","休み(復習だけでもOK)"],"12-13":["c1c2","第1・2章 基本と攻撃手法"],"12-14":["c4","第4章 防御の技術"],"12-15":["c7","第7章 監査・サービス・IT基礎"],"12-16":["c8","科目B風問題"],"12-17":["rest","休み(復習だけでもOK)"],"12-18":["weak","弱点の論点＋科目B"],"12-19":["mock","模擬試験 1回目"],"12-20":["wrong","模擬試験の間違い直し"],"12-21":["weak","弱点の論点"],"12-22":["mock","模擬試験 2回目"],"12-23":["wrong","間違えた問題の総ざらい"],"12-24":["light","前日の軽い確認(10問)"]};
-const Q=window.QS.map(a=>({id:a[0],src:a[1],sec:a[2],q:a[3],o:a[4],a:a[5],ex:a[6],tip:a[7],fig:a[8]}));
+const DUPS=window.DUPS||{};const Q=window.QS.filter(a=>!DUPS[a[0]]).map(a=>({id:a[0],src:a[1],sec:a[2],q:a[3],o:a[4],a:a[5],ex:a[6],tip:a[7],fig:a[8]}));
 const QM=Object.fromEntries(Q.map(q=>[q.id,q]));
+for(const[d,k]of Object.entries(DUPS)){const a=window.QS.find(x=>x[0]===d);if(QM[k]&&a)(QM[k].dups=QM[k].dups||[]).push(a[1])}
 const SEC={};BOOK.forEach(c=>c.secs.forEach(s=>SEC[s.id]={...s,ch:c.id,chTitle:c.title}));
 const app=document.getElementById("app");
 const today=()=>Math.floor((Date.now()+9*36e5)/864e5);
@@ -61,6 +62,7 @@ function annotate(html,seen){seen=seen||new Set();const toks=[];
 // ---------- 記録 ----------
 let R={},S=[],V={},db=null;const LK="sgNote1";
 try{const j=JSON.parse(localStorage.getItem(LK)||"{}");R=j.R||{};S=j.S||[];V=j.V||{}}catch(e){}
+for(const[d,k]of Object.entries(window.DUPS||{})){if(R[d]&&(!R[k]||(R[d].u||0)>(R[k].u||0)))R[k]=R[d];if(V[d]&&!V[k])V[k]=V[d]}
 const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify({R,S,V}))}catch(e){}};
 let syncState="この端末だけに保存中";let COACH=null;
 (async()=>{try{if(!window.claude||!claude.use)return;const d=await claude.use("db");if(!d)return;db=d;
@@ -159,10 +161,11 @@ function past(y){if(!y){const top=h("div","card");top.innerHTML=`<h1>過去問�
  const r2=h("div","row");r2.style.marginTop="8px";const hb=btn(r2,pastOpt.hide?"答えを全部表示":"答えを隠す(自分で解く)",()=>{pastOpt.hide=!pastOpt.hide;go("past",y)});
  const ob=btn(r2,pastOpt.only==="weak"?"全問を表示":"まちがい・勘・未回答だけ",()=>{pastOpt.only=pastOpt.only==="weak"?"all":"weak";go("past",y)});c.append(r2);
  const key=y.replace(/^([RH])/,m=>m.toLowerCase());const sk=window.SKIPS[key];if(sk&&sk.length)c.append(h("div","sub",`未収録: 問${sk.join("・問")}(法改正で正解がなくなった没問)`));
+ {const dd=window.QS.filter(a=>DUPS[a[0]]&&a[1].startsWith(y+"-")).sort((a,b)=>+a[1].split("-")[1]-+b[1].split("-")[1]);if(dd.length)c.append(h("div","sub",`重複のため省略: ${dd.map(a=>`問${a[1].split("-")[1]}(→${(YEARS.find(x=>x[0]===QM[DUPS[a[0]]].src.split("-")[0])||["",""])[1]} 問${QM[DUPS[a[0]]].src.split("-")[1]}と同じ)`).join("、")}`))}
  app.append(c);
  qs.filter(q=>pastOpt.only==="all"||!R[q.id]||R[q.id].last<2).forEach(q=>app.append(qCard(q,lab,pastOpt.hide)))}
 function qCard(q,lab,hide){const d=h("div","card");const st=R[q.id]?(R[q.id].last===2?'<span class="pill">✓ 自信あり</span>':R[q.id].last===1?'<span class="pill">△ 勘で正解</span>':'<span class="pill" style="color:var(--ng)">× 前回まちがい</span>'):'<span class="sub">未回答</span>';
-  d.innerHTML=`<div class="row"><b class="grow">${isKB(q)?"科目B ":""}問${nOf(q)}</b>${st}</div><div class="sub">${esc(SEC[q.sec].title)}</div>`;
+  d.innerHTML=`<div class="row"><b class="grow">${isKB(q)?"科目B ":""}問${nOf(q)}</b>${st}</div><div class="sub">${esc(SEC[q.sec].title)}</div>${q.dups?`<div class="sub">♻ 同じ問題が${q.dups.map(x=>srcLabel(x).replace(/^出典：/,"").replace(" 情報セキュリティマネジメント試験 午前","")).join("、")}にも出題(1問にまとめています)</div>`:""}`;
   const K=(window.KEYS||{})[q.id];let kb=null;if(K){kb=h("div","kimo");kb.innerHTML=`<span class="kl">問題のキモ</span><mark class="qk">${esc(K[0])}</mark><span class="arw">→</span><span class="kl">答えのキモ</span><mark class="ak">${esc(K[1])}</mark>`;d.append(kb)}
   if(q.fig&&isKB(q))d.append(h("div","bcase",q.fig));const qp=h("p");qp.style.cssText="white-space:pre-wrap;margin:6px 0";qp.innerHTML=hl(q.q,K&&K[0],"qk");d.append(qp);
   if(q.fig&&!isKB(q))d.append(h("div","fig",q.fig));
@@ -207,7 +210,7 @@ function gloss(){const top=h("div","row");btn(top,"‹ 目次",()=>go("book"));a
    rows.forEach(g=>{const tr=h("tr");const a=h("td");a.textContent=g[0];const b=h("td");b.textContent=g[1];tr.append(a,b);t.append(tr)});box.append(t)})};
  inp.oninput=draw;draw()}
 function book(){app.append(h("h1",null,"参考書"));{const ac=h("div","card");ac.style.cursor="pointer";ac.innerHTML=`<div class="row"><div class="grow"><b>全問一覧(1ページ)</b><div class="sub">全問の問題・選択肢・正解・解説を1ページで</div></div><span class="sub">›</span></div>`;ac.onclick=()=>go("allq");app.append(ac)}
- {const gc=h("div","card");gc.innerHTML=`<div class="row"><div class="grow"><b>付録 英語の略語・用語一覧</b><div class="sub">${GLOSS.length}語・正式名称つき</div></div><span class="sub">›</span></div>`;gc.style.cursor="pointer";gc.onclick=()=>go("gloss");app.append(gc)}app.append(h("div","sub","★は過去問(公開問題 約480問)での出やすさ。上から順に読めば一通り終わります。"));
+ {const gc=h("div","card");gc.innerHTML=`<div class="row"><div class="grow"><b>付録 英語の略語・用語一覧</b><div class="sub">${GLOSS.length}語・正式名称つき</div></div><span class="sub">›</span></div>`;gc.style.cursor="pointer";gc.onclick=()=>go("gloss");app.append(gc)}app.append(h("div","sub","★は過去問(公開問題 重複を除き約430問)での出やすさ。上から順に読めば一通り終わります。"));
  BOOK.forEach(c=>{const st=secStat(qsOfCh(c.id));const d=h("div","card");d.innerHTML=`<h3>${esc(c.title)}</h3><div class="sub">${esc(c.lead)}</div>`;
   if(st.all){const m=h("div","row");m.style.margin="6px 0";const b=bar(st.ok/st.all);b.classList.add("grow");m.append(b,h("span","sub",`${st.ok}/${st.all}`));d.append(m)}
   c.secs.forEach(s=>{const n=qsOfSec(s.id).length;const it=h("div","secitem");it.innerHTML=`<div class="grow">${esc(s.title)}<div><span class="star">${"★".repeat(s.star)}${"☆".repeat(3-s.star)}</span> <span class="sub">${esc(s.freq)}${n?` ・ 問題${n}問`:""}</span></div></div><span class="sub">›</span>`;it.onclick=()=>go("sec",s.id);d.append(it)});
