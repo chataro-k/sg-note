@@ -31,13 +31,13 @@ table.fig{width:auto;max-width:100%;border:1px solid var(--line);margin:8px 0}ta
 <div id="toast"></div>
 <script src="book.js"></script><script src="questions.js"></script>
 <script>window.SKIPS={};window.P=(id,sec,q,o,a,ex,tip,fig)=>{const m=id.match(/^([a-z])(\d+)([ha]?)-(\d+)$/);window.QS.push([id,m[1].toUpperCase()+m[2]+m[3]+"-"+m[4],sec,q,o,a,ex,tip,fig])};window.SKIP=(y,ns)=>{window.SKIPS[y]=ns};</script>
-<script src="past/r1a.js"></script><script src="past/h31h.js"></script><script src="past/h30a.js"></script><script src="past/h30h.js"></script><script src="past/h29a.js"></script><script src="past/h29h.js"></script><script src="past/h28a.js"></script><script src="past/h28h.js"></script><script>window.NOTES={};window.N=(id,o)=>{window.NOTES[id]=o};</script><script src="past/figs.js"></script><script src="past/kb.js"></script><script src="past/notes1.js"></script><script src="past/notes2.js"></script><script src="past/notes3.js"></script><script src="past/notes4.js"></script><script src="past/notes5.js"></script><script src="past/keys.js"></script><script src="past/dups.js"></script><script src="flash.js"></script><script src="glossary.js"></script><script src="terms.js"></script>
+<script src="past/r1a.js"></script><script src="past/h31h.js"></script><script src="past/h30a.js"></script><script src="past/h30h.js"></script><script src="past/h29a.js"></script><script src="past/h29h.js"></script><script src="past/h28a.js"></script><script src="past/h28h.js"></script><script>window.NOTES={};window.N=(id,o)=>{window.NOTES[id]=o};</script><script src="past/figs.js"></script><script src="past/kb.js"></script><script src="past/notes1.js"></script><script src="past/notes2.js"></script><script src="past/notes3.js"></script><script src="past/notes4.js"></script><script src="past/notes5.js"></script><script src="past/keys.js"></script><script src="past/dups.js"></script><script src="past/resec.js"></script><script src="flash.js"></script><script src="glossary.js"></script><script src="terms.js"></script>
 <script>
 "use strict";
 const EXAM=new Date("2026-12-25T00:00:00+09:00");
 const LB=["ア","イ","ウ","エ","オ","カ","キ","ク","ケ","コ"],IV=[0,1,3,7,14];
-const PLAN={"12-08":["c3","第3章 暗号と認証"],"12-09":["c5","第5章 マネジメント"],"12-10":["c6","第6章 法律・基準"],"12-11":["rest","休み(復習だけでもOK)"],"12-12":["rest","休み(復習だけでもOK)"],"12-13":["c1c2","第1・2章 基本と攻撃手法"],"12-14":["c4","第4章 防御の技術"],"12-15":["c7","第7章 監査・サービス・IT基礎"],"12-16":["c8","科目B風問題"],"12-17":["rest","休み(復習だけでもOK)"],"12-18":["weak","弱点の論点＋科目B"],"12-19":["mock","模擬試験 1回目"],"12-20":["wrong","模擬試験の間違い直し"],"12-21":["weak","弱点の論点"],"12-22":["mock","模擬試験 2回目"],"12-23":["wrong","間違えた問題の総ざらい"],"12-24":["light","前日の軽い確認(10問)"]};
-const DUPS=window.DUPS||{};const Q=window.QS.filter(a=>!DUPS[a[0]]).map(a=>({id:a[0],src:a[1],sec:a[2],q:a[3],o:a[4],a:a[5],ex:a[6],tip:a[7],fig:a[8]}));
+const PLAN={"12-08":["c3","第3章 暗号と認証"],"12-09":["c5","第5章 マネジメント"],"12-10":["c6","第6章 法律・基準"],"12-11":["rest","休み(復習だけでもOK)"],"12-12":["rest","休み(復習だけでもOK)"],"12-13":["c1c2","第1・2章 基本と攻撃手法"],"12-14":["c4","第4章 防御の技術"],"12-15":["c7","第7〜9章 監査・運用・経営"],"12-16":["c8","科目B風問題"],"12-17":["rest","休み(復習だけでもOK)"],"12-18":["weak","弱点の論点＋科目B"],"12-19":["mock","模擬試験 1回目"],"12-20":["wrong","模擬試験の間違い直し"],"12-21":["weak","弱点の論点"],"12-22":["mock","模擬試験 2回目"],"12-23":["wrong","間違えた問題の総ざらい"],"12-24":["light","前日の軽い確認(10問)"]};
+const DUPS=window.DUPS||{},RESEC=window.RESEC||{};const Q=window.QS.filter(a=>!DUPS[a[0]]).map(a=>({id:a[0],src:a[1],sec:RESEC[a[0]]||a[2],q:a[3],o:a[4],a:a[5],ex:a[6],tip:a[7],fig:a[8]}));
 const QM=Object.fromEntries(Q.map(q=>[q.id,q]));
 for(const[d,k]of Object.entries(DUPS)){const a=window.QS.find(x=>x[0]===d);if(QM[k]&&a)(QM[k].dups=QM[k].dups||[]).push(a[1])}
 const SEC={};BOOK.forEach(c=>c.secs.forEach(s=>SEC[s.id]={...s,ch:c.id,chTitle:c.title}));
@@ -106,7 +106,7 @@ function todayTask(){const p=PLAN[dayKey()];if(!p)return null;const [k,title]=p;
  else if(k==="wrong"||k==="weak")ids=[...new Set([...weakIds,...dueIds])].slice(0,20);
  else if(k==="light")ids=shuffle([...new Set([...weakIds,...dueIds,...Q.map(q=>q.id)])]).slice(0,10);
  else if(k==="c8")ids=Q.filter(isB).map(q=>q.id);
- else{const chs=k==="c1c2"?["c1","c2"]:[k];ids=[...Q.filter(q=>chs.includes(SEC[q.sec].ch)).map(q=>q.id).filter(notM).slice(0,15),...dueIds.slice(0,10)];ids=[...new Set(ids)]}
+ else{const chs=k==="c1c2"?["c1","c2"]:k==="c7"?["c7","c7b","c7c"]:[k];ids=[...Q.filter(q=>chs.includes(SEC[q.sec].ch)).map(q=>q.id).filter(notM).slice(0,15),...dueIds.slice(0,10)];ids=[...new Set(ids)]}
  if(!ids.length)ids=shuffle(Q.map(q=>q.id)).slice(0,10);
  return{k,title,ids,mock,rest:k==="rest"}}
 const doneToday=()=>S.some(x=>x.day===today()&&x.task);
