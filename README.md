@@ -5,6 +5,8 @@
 ## すぐ開くページ
 
 - [ホーム](https://chataro-k.github.io/sg-note/)
+- [直前まとめ(1ページ)](https://chataro-k.github.io/sg-note/#sum)
+- [図解](https://chataro-k.github.io/sg-note/#zu)
 - [全問一覧(1ページ・分野別)](https://chataro-k.github.io/sg-note/#allq)
 - [過去問全集(年度別)](https://chataro-k.github.io/sg-note/#past)
 - [問題集](https://chataro-k.github.io/sg-note/#quiz)
